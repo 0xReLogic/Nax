@@ -3,7 +3,7 @@ use enigo::{Enigo, Key, Keyboard, Settings};
 use rand::Rng;
 use std::sync::atomic::Ordering;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::STOP_TYPING;
 
@@ -26,10 +26,9 @@ impl Typer {
         let chars: Vec<char> = text_trimmed.chars().collect();
         let total_chars = chars.len();
         
-        println!("Typing {} characters (starting at 70 WPM, increasing 20 WPM every 5s)...", total_chars);
+        println!("Typing {} characters (human-like speed: 120-180ms per char)...", total_chars);
         
         let mut rng = rand::thread_rng();
-        let start_time = Instant::now();
         
         for (idx, &c) in chars.iter().enumerate() {
             if STOP_TYPING.load(Ordering::SeqCst) {
@@ -39,9 +38,7 @@ impl Typer {
 
             if idx % 50 == 0 && idx > 0 {
                 let progress = (idx as f64 / total_chars as f64 * 100.0) as u32;
-                let elapsed_secs = start_time.elapsed().as_secs();
-                let current_wpm = 70 + (elapsed_secs / 5) * 20;
-                print!("\rProgress: {}/{} ({}%) - Speed: {} WPM", idx, total_chars, progress, current_wpm);
+                print!("\rProgress: {}/{} ({}%)", idx, total_chars, progress);
                 io::stdout().flush().ok();
             }
 
@@ -68,20 +65,8 @@ impl Typer {
                 return Ok(());
             }
             
-            // Calculate current WPM based on elapsed time
-            // Start: 70 WPM, increase 20 WPM every 5 seconds
-            let elapsed_secs = start_time.elapsed().as_secs();
-            let speed_increase = (elapsed_secs / 5) * 20;
-            let current_wpm = 70 + speed_increase;
-            
-            // WPM to ms per char: WPM * 5 = CPM, 60000ms / CPM = ms per char
-            let base_delay = 60000 / (current_wpm * 5);
-            
-            // Add ±20% randomness for natural feel
-            let variance = (base_delay as f64 * 0.2) as u64;
-            let min_delay = base_delay.saturating_sub(variance);
-            let max_delay = base_delay + variance;
-            let delay = rng.gen_range(min_delay..=max_delay);
+            // Human-like delay: random 120-180ms per character
+            let delay = rng.gen_range(120..=180);
             
             // Split sleep into small chunks for faster stop response
             let chunks = delay / 20; // ~20ms chunks
@@ -94,8 +79,7 @@ impl Typer {
             }
         }
 
-        let final_wpm = 70 + (start_time.elapsed().as_secs() / 5) * 20;
-        println!("\rProgress: {}/{} (100%) - Complete! Final speed: {} WPM", total_chars, total_chars, final_wpm);
+        println!("\rProgress: {}/{} (100%) - Complete!", total_chars, total_chars);
         
         Ok(())
     }
