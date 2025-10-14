@@ -26,7 +26,7 @@ impl Typer {
         let chars: Vec<char> = text_trimmed.chars().collect();
         let total_chars = chars.len();
         
-        println!("Typing {} characters (human-like speed: 120-180ms per char)...", total_chars);
+        println!("Typing {} characters (fast speed: 60-80ms per char)...", total_chars);
         
         let mut rng = rand::thread_rng();
         
@@ -65,8 +65,8 @@ impl Typer {
                 return Ok(());
             }
             
-            // Human-like delay: random 120-180ms per character
-            let delay = rng.gen_range(120..=180);
+            // Fast typing: random 60-80ms per character
+            let delay = rng.gen_range(60..=80);
             
             // Split sleep into small chunks for faster stop response
             let chunks = delay / 20; // ~20ms chunks
