@@ -1,0 +1,27 @@
+[package]
+name = "ghost-typer"
+version = "0.1.0"
+edition = "2021"
+authors = ["Ghost Typer Contributors"]
+description = "Smart typing simulator with auto-formatting for code"
+license = "MIT"
+
+[dependencies]
+arboard = "3.4"
+enigo = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+rdev = "0.5"
+rand = "0.8"
+anyhow = "1.0"
+thiserror = "1.0"
+chrono = "0.4"
+regex = "1.10"
+which = "6.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

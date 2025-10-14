@@ -1,0 +1,15 @@
+trigger_key = "v"
+slow_phase_duration_chars = 50
+slow_phase_min_delay_ms = 80
+slow_phase_max_delay_ms = 150
+medium_phase_duration_chars = 150
+medium_phase_min_delay_ms = 40
+medium_phase_max_delay_ms = 80
+fast_phase_min_delay_ms = 20
+fast_phase_max_delay_ms = 45
+newline_delay_ms = 100
+special_char_delay_ms = 50
+enable_formatting = true
+prettier_enabled = true
+black_enabled = true
+rustfmt_enabled = false

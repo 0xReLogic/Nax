@@ -1,0 +1,31 @@
+# Ghost Typer Configuration
+# Copy this to config.toml and customize
+
+trigger_key = "v"
+
+# Slow phase: Simulates careful thinking/reading
+# Duration: first 50 characters
+slow_phase_duration_chars = 50
+slow_phase_min_delay_ms = 80
+slow_phase_max_delay_ms = 150
+
+# Medium phase: Getting into the flow
+# Duration: next 150 characters
+medium_phase_duration_chars = 150
+medium_phase_min_delay_ms = 40
+medium_phase_max_delay_ms = 80
+
+# Fast phase: Full typing speed
+# Duration: all remaining characters
+fast_phase_min_delay_ms = 20
+fast_phase_max_delay_ms = 45
+
+# Extra delays for natural pauses
+newline_delay_ms = 100
+special_char_delay_ms = 50
+
+# Code formatting options
+enable_formatting = true
+prettier_enabled = true
+black_enabled = true
+rustfmt_enabled = true
