@@ -1,5 +1,5 @@
-use rand::Rng;
 use crate::config::Config;
+use rand::Rng;
 
 #[allow(dead_code)]
 pub struct TimingCalculator {
@@ -18,21 +18,19 @@ impl TimingCalculator {
 
     pub fn get_delay_for_char(&mut self, c: char) -> u64 {
         self.chars_typed += 1;
-        
+
         let mut rng = rand::thread_rng();
-        
+
         let base_delay = if self.chars_typed <= self.config.slow_phase_duration_chars {
+            rng.gen_range(self.config.slow_phase_min_delay_ms..=self.config.slow_phase_max_delay_ms)
+        } else if self.chars_typed
+            <= self.config.slow_phase_duration_chars + self.config.medium_phase_duration_chars
+        {
             rng.gen_range(
-                self.config.slow_phase_min_delay_ms..=self.config.slow_phase_max_delay_ms
-            )
-        } else if self.chars_typed <= self.config.slow_phase_duration_chars + self.config.medium_phase_duration_chars {
-            rng.gen_range(
-                self.config.medium_phase_min_delay_ms..=self.config.medium_phase_max_delay_ms
+                self.config.medium_phase_min_delay_ms..=self.config.medium_phase_max_delay_ms,
             )
         } else {
-            rng.gen_range(
-                self.config.fast_phase_min_delay_ms..=self.config.fast_phase_max_delay_ms
-            )
+            rng.gen_range(self.config.fast_phase_min_delay_ms..=self.config.fast_phase_max_delay_ms)
         };
 
         let extra_delay = match c {

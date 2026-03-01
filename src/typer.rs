@@ -21,15 +21,18 @@ impl Typer {
 
     pub fn type_text(&mut self, text: &str) -> Result<()> {
         use std::io::{self, Write};
-        
+
         let text_trimmed = text.trim_end();
         let chars: Vec<char> = text_trimmed.chars().collect();
         let total_chars = chars.len();
-        
-        println!("Typing {} characters (fast speed: 60-80ms per char)...", total_chars);
-        
+
+        println!(
+            "Typing {} characters (fast speed: 60-80ms per char)...",
+            total_chars
+        );
+
         let mut rng = rand::thread_rng();
-        
+
         for (idx, &c) in chars.iter().enumerate() {
             if STOP_TYPING.load(Ordering::SeqCst) {
                 println!("\n[Stopped by user at {} chars]", idx);
@@ -58,16 +61,16 @@ impl Typer {
                     self.enigo.text(&c.to_string())?;
                 }
             }
-            
+
             // Check again AFTER typing character (faster stop response)
             if STOP_TYPING.load(Ordering::SeqCst) {
                 println!("\n[Stopped by user at {} chars]", idx + 1);
                 return Ok(());
             }
-            
+
             // Fast typing: random 60-80ms per character
             let delay = rng.gen_range(60..=80);
-            
+
             // Split sleep into small chunks for faster stop response
             let chunks = delay / 20; // ~20ms chunks
             for _ in 0..chunks {
@@ -79,8 +82,11 @@ impl Typer {
             }
         }
 
-        println!("\rProgress: {}/{} (100%) - Complete!", total_chars, total_chars);
-        
+        println!(
+            "\rProgress: {}/{} (100%) - Complete!",
+            total_chars, total_chars
+        );
+
         Ok(())
     }
 }

@@ -22,7 +22,7 @@ pub fn format_content(content: &str, config: &Config) -> String {
     }
 
     let language = detect_language(content);
-    
+
     match language {
         CodeLanguage::JavaScript | CodeLanguage::TypeScript => {
             if config.prettier_enabled {
@@ -45,9 +45,7 @@ pub fn format_content(content: &str, config: &Config) -> String {
                 content.to_string()
             }
         }
-        CodeLanguage::Go => {
-            format_with_gofmt(content).unwrap_or_else(|| content.to_string())
-        }
+        CodeLanguage::Go => format_with_gofmt(content).unwrap_or_else(|| content.to_string()),
         _ => content.to_string(),
     }
 }
@@ -100,11 +98,7 @@ fn detect_language(content: &str) -> CodeLanguage {
         r"System\.out\.println",
     ];
 
-    let csharp_patterns = [
-        r"namespace\s+\w+",
-        r"using\s+System",
-        r"public\s+class",
-    ];
+    let csharp_patterns = [r"namespace\s+\w+", r"using\s+System", r"public\s+class"];
 
     for pattern in &ts_patterns {
         if Regex::new(pattern).unwrap().is_match(content) {
@@ -181,7 +175,7 @@ fn format_with_prettier(content: &str, language: &CodeLanguage) -> Option<String
     }
 
     let result = output.wait_with_output().ok()?;
-    
+
     if result.status.success() {
         String::from_utf8(result.stdout).ok()
     } else {
@@ -210,7 +204,7 @@ fn format_with_black(content: &str) -> Option<String> {
     }
 
     let result = output.wait_with_output().ok()?;
-    
+
     if result.status.success() {
         String::from_utf8(result.stdout).ok()
     } else {
@@ -239,7 +233,7 @@ fn format_with_rustfmt(content: &str) -> Option<String> {
     }
 
     let result = output.wait_with_output().ok()?;
-    
+
     if result.status.success() {
         String::from_utf8(result.stdout).ok()
     } else {
@@ -267,7 +261,7 @@ fn format_with_gofmt(content: &str) -> Option<String> {
     }
 
     let result = output.wait_with_output().ok()?;
-    
+
     if result.status.success() {
         String::from_utf8(result.stdout).ok()
     } else {

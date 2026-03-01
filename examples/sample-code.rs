@@ -1,3 +1,5 @@
+struct Solution;
+
 impl Solution {
     pub fn remove_anagrams(words: Vec<String>) -> Vec<String> {
         let mut res: Vec<String> = Vec::with_capacity(words.len());
@@ -19,4 +21,15 @@ impl Solution {
         }
         res
     }
+}
+
+fn main() {
+    let words = vec![
+        "abba".to_string(),
+        "baba".to_string(),
+        "bbaa".to_string(),
+        "cd".to_string(),
+        "cd".to_string(),
+    ];
+    let _ = Solution::remove_anagrams(words);
 }

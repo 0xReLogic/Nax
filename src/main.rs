@@ -5,7 +5,6 @@ mod timing;
 mod typer;
 
 use anyhow::Result;
-use arboard;
 use rdev::{listen, Event, EventType, Key};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -33,9 +32,7 @@ fn main() -> Result<()> {
 
     let config_clone = config.clone();
     thread::spawn(move || {
-        if let Err(e) = listen(move |event| {
-            handle_keyboard_event(event, &config_clone)
-        }) {
+        if let Err(e) = listen(move |event| handle_keyboard_event(event, &config_clone)) {
             eprintln!("Error listening to keyboard events: {:?}", e);
         }
     });
@@ -44,21 +41,26 @@ fn main() -> Result<()> {
 
     loop {
         if let Some(content) = monitor.check_for_new_content() {
-            println!("[Clipboard updated: {} chars - Press Ctrl+Shift+K to type]", content.len());
+            println!(
+                "[Clipboard updated: {} chars - Press Ctrl+Shift+K to type]",
+                content.len()
+            );
         }
-        
+
         if MANUAL_TRIGGER.swap(false, Ordering::SeqCst) {
-            if let Ok(clipboard_content) = arboard::Clipboard::new().and_then(|mut cb| cb.get_text()) {
+            if let Ok(clipboard_content) =
+                arboard::Clipboard::new().and_then(|mut cb| cb.get_text())
+            {
                 if !clipboard_content.trim().is_empty() {
                     println!("\n[Triggered: {} chars]", clipboard_content.len());
-                    
+
                     let formatted = formatter::format_content(&clipboard_content, &config);
-                    
+
                     STOP_TYPING.store(false, Ordering::SeqCst);
-                    
+
                     println!("Starting in 1 second... (ESC to cancel)");
                     thread::sleep(Duration::from_secs(1));
-                    
+
                     if !STOP_TYPING.load(Ordering::SeqCst) {
                         let mut typer = Typer::new(config.clone());
                         if let Err(e) = typer.type_text(&formatted) {
@@ -78,20 +80,17 @@ fn main() -> Result<()> {
                 println!("\n[Cannot read clipboard]");
             }
         }
-        
+
         thread::sleep(Duration::from_millis(100));
     }
 }
 
 fn handle_keyboard_event(event: Event, _config: &Config) {
-    match event.event_type {
-        EventType::KeyPress(key) => {
-            if key == Key::Escape {
-                STOP_TYPING.store(true, Ordering::SeqCst);
-            } else if key == Key::KeyK {
-                MANUAL_TRIGGER.store(true, Ordering::SeqCst);
-            }
+    if let EventType::KeyPress(key) = event.event_type {
+        if key == Key::Escape {
+            STOP_TYPING.store(true, Ordering::SeqCst);
+        } else if key == Key::KeyK {
+            MANUAL_TRIGGER.store(true, Ordering::SeqCst);
         }
-        _ => {}
     }
 }

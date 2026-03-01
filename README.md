@@ -28,6 +28,9 @@ Smart typing simulator with automatic code formatting. Helps simulate natural ty
 # Install Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
+# Linux system deps (required for build/test)
+sudo apt-get install -y libx11-dev libxtst-dev libxdo-dev libxi-dev
+
 # Optional: Install formatters
 npm install -g prettier      # For JavaScript/TypeScript
 pip install black            # For Python
